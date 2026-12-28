@@ -73,3 +73,28 @@ def test_budget_only_category_shows_in_summary():
     summary = db.month_summary("2026-12")
     assert summary[0]["category"] == "rent"
     assert summary[0]["spent"] == 0
+    
+    
+def test_update_expense_changes_only_given_fields():
+    new_id = db.add_expense("2026-12-01", 100, "food", "tea")
+    assert db.update_expense(new_id, amount=150) is True
+    row = db.list_expenses()[0]
+    assert row["amount"] == 150
+    assert row["note"] == "tea"
+    assert row["category"] == "food"
+    
+    
+def test_update_expense_can_change_category():
+    new_id = db.add_expense("2026-12-01", 100, "food")
+    db.update_expense(new_id, category="Transport")
+    assert db.list_expenses()[0]["category"] == "transport"
+    
+    
+def test_update_missing_expense_returns_false():
+    assert db.update_expense(999, amount=10) is False
+
+
+def test_update_rejects_bad_amount():
+    new_id = db.add_expense("2026-12-01", 100, "food")
+    with pytest.raises(ValueError):
+        db.update_expense(new_id, amount=-1)

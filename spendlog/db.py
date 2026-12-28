@@ -140,3 +140,35 @@ def month_summary(month):
         )
         result.append(row)
     return result
+    
+    
+def update_expense(expense_id, amount=None, category=None, note=None, spent_on=None):
+    fields = []
+    params = []
+    if amount is not None:
+        amount = float(amount)
+        if amount <= 0:
+            raise ValueError("Amount must be greater than 0")
+        fields.append("amount = ?")
+        params.append(amount)
+    if category is not None:
+        fields.append("category_id = ?")
+        params.append(get_or_create_category(category))
+    if note is not None:
+        fields.append("note = ?")
+        params.append(note)
+    if spent_on is not None:
+        fields.append(spent_on)
+        params.append(spent_on)
+    if not fields:
+        raise ValueError("Nothing to update")
+    params.append(expense_id)
+    conn = get_conn()
+    cur = conn.execute(
+        "UPDATE expenses SET " + ", ".join(fields) + " WHERE id = ?",
+        params,
+    )
+    conn.commit()
+    updated = cur.rowcount
+    conn.close()
+    return updated == 1

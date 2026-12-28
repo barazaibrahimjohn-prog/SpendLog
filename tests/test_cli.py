@@ -72,3 +72,25 @@ def test_export_writes_csv(tmp_path):
     assert rows[0] == ["id", "date", "amount", "category", "note"]
     assert rows[1][2] == "40.0"
     assert rows[1][4] == "tea"
+    
+    
+def test_edit_updates_expenses(capsys):
+    run("add", "100", "food", "--date", "2026-12-01")
+    assert run("edit", "1", "--amount", "175", "--note", "dinner") == 0
+    capsys.readouterr()
+    run("list")
+    out = capsys.readouterr().out
+    assert "175.00" in out
+    assert "dinner" in out
+    
+
+def test_edit_missing_expense_returns_1(capsys):
+    assert run("edit", "42", "--amount", "10") == 1
+    assert "No expense with id 42" in capsys.readouterr().out
+    
+    
+def test_edit_without_changes_returns_1(capsys):
+    run("add", "100", "food")
+    capsys.readouterr()
+    assert run("edit", "1") == 1
+    assert "Nothing to change" in capsys.readouterr().out

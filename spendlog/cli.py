@@ -96,6 +96,23 @@ def cmd_export(args):
             )
     print(f"Exported {len(rows)} expenses to {args.path}")
               
+
+def cmd_edit(args):
+    changes = {
+        "amount": args.amount,
+        "category": args.category,
+        "note": args.note,
+        "spent_on": args.date,
+    }
+    if all(value is None for value in changes.values()):
+        print("Nothing to change. Use --amount, --category, --note or --date.")
+        return 1
+    if db.update_expense(args.id, **changes):
+        print(f"Updated expense #{args.id}")
+        return 0
+    print(f"No expense with id {args.id}")
+    return 1
+
     
 def build_parser():
     parser = argparse.ArgumentParser(
@@ -132,6 +149,14 @@ def build_parser():
     p_exp.add_argument("path")
     p_exp.add_argument("--month", type=valid_month)
     p_exp.set_defaults(func=cmd_export)
+    
+    p_edit = sub.add_parser("edit", help="edit an expense")
+    p_edit.add_argument("id", type=int)
+    p_edit.add_argument("--amount", type=positive_amount)
+    p_edit.add_argument("--category")
+    p_edit.add_argument("--note")
+    p_edit.add_argument("--date", type=valid_date)
+    p_edit.set_defaults(func=cmd_edit)
     
     return parser
     

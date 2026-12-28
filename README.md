@@ -20,6 +20,7 @@ python -m spendlog.cli list --month 2026-12
 python -m spendlog.cli budget food 2000
 python -m spendlog.cli summary --month 2026-12
 python -m spendlog.cli export export expenses.csv
+python -m spendlog.cli edit 1 --amount 300 --note "updated"
 python -m spendlog.cli delete 1
 ```
 
