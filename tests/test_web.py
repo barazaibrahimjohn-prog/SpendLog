@@ -48,3 +48,24 @@ def test_add_bad_date_returns_400(client):
         json={"date": "yesterday", "amount": 5, "category": "food"},
     )
     assert response.status_code == 400
+    
+    
+def test_delete_expense(client):
+    client.post(
+        "/api/expenses",
+        json={"date": "2026-12-01", "amount": 10, "category": "food"}
+    )
+    assert client.delete("/api/expenses/1").status_code == 204
+    assert client.get("/api/expenses").get_json() == []
+    
+    
+def test_delete_missing_returns_404(client):
+    response = client.delete("/api/expenses/99")
+    assert response.status_code == 404
+    assert response.get_json() == {"error": "not found"}
+    
+    
+def test_home_page_renders(client):
+    response = client.get("/")
+    assert response.status_code == 200
+    assert b"SpendLog" in response.data

@@ -17,3 +17,6 @@ web = ["flask>=3.0"]
 
 [tool.setuptools]
 packages = ["spendlog"]
+
+[tool.setuptools.package-data]
+spendlog = ["templates/*.html"]

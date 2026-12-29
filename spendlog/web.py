@@ -1,8 +1,13 @@
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, render_template, request
 
 from spendlog import db
 
 app = Flask(__name__)
+
+
+@app.get("/")
+def index():
+    return render_template("index.html")
 
 
 @app.get("/api/expenses")
@@ -27,6 +32,13 @@ def api_add():
         return jsonify({"error": str(err)}), 400
     return jsonify({"id": new_id}), 201
     
+
+@app.delete("/api/expenses/<int:expense_id>")
+def api_delete(expense_id):
+    if db.delete_expense(expense_id):
+        return "", 204
+    return jsonify({"error": "not found"}), 404
+
     
 if __name__ == "__main__":
     db.init_db()
