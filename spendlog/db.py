@@ -170,7 +170,7 @@ def update_expense(expense_id, amount=None, category=None, note=None, spent_on=N
         fields.append("note = ?")
         params.append(note)
     if spent_on is not None:
-        fields.append(spent_on)
+        fields.append("spent_on = ?")
         params.append(spent_on)
     if not fields:
         raise ValueError("Nothing to update")

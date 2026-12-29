@@ -131,3 +131,20 @@ def test_import_adds_good_rows_and_skips_bad(tmp_path, capsys):
 def test_import_missing_file_returns_1(capsys):
     assert run("import", "no-such-file.csv") == 1    
     assert "File not found" in capsys.readouterr().out
+    
+    
+def test_invalid_month_exits_with_error():
+    with pytest.raises(SystemExit) as exc:
+        run("list", "--month", "2026-13")
+    assert exc.value.code == 2
+    
+    
+def test_non_numeric_amount_exits_with_error():
+    with pytest.raises(SystemExit) as exc:
+        run("add", "abc", "food")
+    assert exc.value.code == 2
+    
+    
+def test_list_empty_database(capsys):
+    run("list")
+    assert "No expenses found." in capsys.readouterr().out

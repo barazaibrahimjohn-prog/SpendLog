@@ -104,3 +104,17 @@ def test_db_path_env_override(monkeypatch, tmp_path):
     target = str(tmp_path / "custom.db")
     monkeypatch.setenv("SPENDLOG_DB", target)
     assert db.default_db_path() == target
+    
+    
+def test_update_requires_at_least_one_field():
+    new_id = db.add_expense("2026-12-01", 100, "food")
+    with pytest.raises(ValueError):
+        db.update_expense(new_id)
+        
+        
+def test_update_note_and_date():
+    new_id = db.add_expense("2026-12-01", 100, "food")
+    db.update_expense(new_id, note="late", spent_on="2026-12-09")
+    row = db.list_expenses()[0]
+    assert row["note"] == "late"
+    assert row["spent_on"] == "2026-12-09"
