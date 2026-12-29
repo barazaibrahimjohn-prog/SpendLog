@@ -1,6 +1,18 @@
+import os
 import sqlite3
+from pathlib import Path
 
-DB_PATH = "spending.db"
+
+def default_db_path():
+    override = os.environ.get("SPENDLOG_DB")
+    if override:
+        return override
+    folder = Path.home() / ".spendlog"
+    folder.mkdir(exist_ok=True)
+    return str(folder / "spendlog.db")
+    
+    
+DB_PATH = default_db_path()    
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS categories (

@@ -6,28 +6,43 @@ A command-line expense tracker built with Python and SQLite.
 
 - Add, list and delete expenses
 - Monthly budgets per category, with a warning when you go over
-- Monthly summary report
-- CSV export
+- Monthly summary and a text report with bar charts
+- CSV export and import
+- Installable `spendlog` command
 - Test suite with pytest
 
-## Setup
+## Install
 
 ```
-
-python -m spendlog.cli add 250 food --note lunch
-python -m spendlog.cli add 300 transport --date 2026-12-01
-python -m spendlog.cli list --month 2026-12
-python -m spendlog.cli budget food 2000
-python -m spendlog.cli summary --month 2026-12
-python -m spendlog.cli export export expenses.csv
-python -m spendlog.cli edit 1 --amount 300 --note "updated"
-python -m spendlog.cli delete 1
+python -m venv venv
+venv\Scripts\activate
+pip install -e .
 ```
 
+## Usage
+
+```
+spendlog add 250 food --note lunch
+spendlog add 300 transport --date 2026-12-01
+spendlog list --month 2026-12
+spendlog edit 1 --amount 300 --note "updated"
+spendlog budget food 2000
+spendlog summary --month 2026-12
+spendlog report --month 2026-12
+spendlog export expenses.csv
+spendlog import expenses.csv
+spendlog delete 1
+```
+
+## Where data is stored
+
+The database lives in `.spendlog\spendlog.db` in your user folder.
+Set the `SPENDLOG_DB` environment variable to use a different file.
 
 ## Tests
 
 ```
+pip install pytest
 pytest -q
 ```
 

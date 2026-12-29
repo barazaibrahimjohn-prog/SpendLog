@@ -1,0 +1,12 @@
+README.md
+pyproject.toml
+spendlog/__init__.py
+spendlog/cli.py
+spendlog/db.py
+spendlog.egg-info/PKG-INFO
+spendlog.egg-info/SOURCES.txt
+spendlog.egg-info/dependency_links.txt
+spendlog.egg-info/entry_points.txt
+spendlog.egg-info/top_level.txt
+tests/test_cli.py
+tests/test_db.py

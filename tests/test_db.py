@@ -98,3 +98,9 @@ def test_update_rejects_bad_amount():
     new_id = db.add_expense("2026-12-01", 100, "food")
     with pytest.raises(ValueError):
         db.update_expense(new_id, amount=-1)
+        
+        
+def test_db_path_env_override(monkeypatch, tmp_path):
+    target = str(tmp_path / "custom.db")
+    monkeypatch.setenv("SPENDLOG_DB", target)
+    assert db.default_db_path() == target
