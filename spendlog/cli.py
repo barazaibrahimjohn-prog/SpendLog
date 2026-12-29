@@ -113,6 +113,45 @@ def cmd_edit(args):
     print(f"No expense with id {args.id}")
     return 1
 
+
+def cmd_report(args):
+    month = args.month or date.today().strftime("%Y-&m")
+    rows = [r for r in db.month_summary(month) if r["spent"] > 0]
+    if not rows:
+        print(f"Nothing recorded for {month}.")
+        return
+    total = sum(r["spent"] for r in rows)
+    print(f"Spending report for {month}")
+    for r in rows:
+        share = r["spent"] / total
+        bar = "#" * round(share * 30)
+        print(f"{r['category']:<12} {r['spent']:>10.2f} {share:>6.1%} {bar}")
+    print(f"{'Total':<12} {total:>10.2f}")
+
+
+def cmd_import(args):
+    try:
+        f = open(args.path, newline="", encoding="utf-8")
+    except FileNotFoundError:
+        print(f"File not found: {args.path}")
+        return 1
+    added = 0
+    skipped = 0
+    with f:
+        for row in csv.DictReader(f):
+            try:
+                db.add_expense(
+                    valid_date(row["date"]),
+                    row["amount"],
+                    row["category"],
+                    row.get("note") or "",
+                )
+                added += 1
+            except (ValueError, KeyError, argparse.ArgumentTypeError):
+                skipped += 1
+    print(f"Imported {added} expenses, skipped {skipped}")
+    return 0    
+
     
 def build_parser():
     parser = argparse.ArgumentParser(
@@ -157,6 +196,14 @@ def build_parser():
     p_edit.add_argument("--note")
     p_edit.add_argument("--date", type=valid_date)
     p_edit.set_defaults(func=cmd_edit)
+    
+    p_rep = sub.add_parser("report", help="spending report with bars")
+    p_rep.add_argument("--month", type=valid_month)
+    p_rep.set_defaults(func=cmd_report)
+    
+    p_imp = sub.add_parser("import", help="import expenses from CSV")
+    p_imp.add_argument("path")
+    p_imp.set_defaults(func=cmd_import)
     
     return parser
     

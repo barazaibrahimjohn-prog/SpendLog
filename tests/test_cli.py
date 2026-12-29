@@ -94,3 +94,40 @@ def test_edit_without_changes_returns_1(capsys):
     capsys.readouterr()
     assert run("edit", "1") == 1
     assert "Nothing to change" in capsys.readouterr().out
+    
+    
+def test_report_shows_shares_and_bars(capsys):
+    run("add", "300", "food", "--date", "2026-12-01")
+    run("add", "100", "transport", "--date", "2026-12-02")
+    capsys.readouterr()
+    run("report", "--month", "2026-12")
+    out = capsys.readouterr().out
+    assert "75.0%" in out
+    assert "25.0%" in out
+    assert "400.00" in out
+    
+    
+def test_report_empty_month(capsys):
+    run("report", "--month", "2020-01")
+    assert "Nothing recorded for 2020-01" in capsys.readouterr().out
+    
+    
+def test_import_adds_good_rows_and_skips_bad(tmp_path, capsys):
+    source = tmp_path / "in.csv"
+    source.write_text(
+        "date,amount,category,note\n"
+        "2026-12-01,50,food,lunch\n"
+        "2026-12-02,abc,food,bad amount\n"
+        "not-a-date,20,transport,bad date\n"
+        "2026-12-03,70,transport,matatu\n",
+        encoding="utf-8",
+    )
+    assert run("import", str(source)) == 0
+    assert "Imported 2 expenses, skipped 2" in capsys.readouterr().out
+    run("list")
+    assert "Total: 120.00" in capsys.readouterr().out
+    
+    
+def test_import_missing_file_returns_1(capsys):
+    assert run("import", "no-such-file.csv") == 1    
+    assert "File not found" in capsys.readouterr().out
