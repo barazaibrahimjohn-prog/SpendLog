@@ -1,5 +1,7 @@
 # SpendLog
 
+[![tests](https://github.com/barazaibrahimjohn-prog/SpendLog/actions/workflows/tests.yml/badge.svg)](https://github.com/barazaibrahimjohn-prog/SpendLog/actions/workflows/tests.yml)
+
 A command-line expense tracker built with Python and SQLite.
 
 ## Features
