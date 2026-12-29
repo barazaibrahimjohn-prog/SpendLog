@@ -16,5 +16,5 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
-      - run: pip install -e . pytest pytest-cov
+      - run: pip install -e ".[web]" pytest pytest-cov
       - run: pytest --cov=spendlog --cov-fail-under=95 -q

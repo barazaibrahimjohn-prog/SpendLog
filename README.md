@@ -41,6 +41,16 @@ spendlog delete 1
 The database lives in `.spendlog\spendlog.db` in your user folder.
 Set the `SPENDLOG_DB` environment variable to use a different file.
 
+## Web API
+
+```
+pip install -e ".[web]"
+python -m spendlog.web
+```
+
+- `GET /api/expenses?month=2026-12&category=food` lists expenses
+- `POST /api/expenses` adds one (JSON: `date`, `amount`, `category`, `note`)
+
 ## Tests
 
 ```

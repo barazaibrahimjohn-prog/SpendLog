@@ -12,5 +12,8 @@ requires-python = ">=3.10"
 [project.scripts]
 spendlog = "spendlog.cli:main"
 
+[project.optional-dependencies]
+web = ["flask>=3.0"]
+
 [tool.setuptools]
 packages = ["spendlog"]

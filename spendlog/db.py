@@ -1,5 +1,6 @@
 import os
 import sqlite3
+from datetime import date
 from pathlib import Path
 
 
@@ -70,6 +71,10 @@ def add_expense(spent_on, amount, category, note=""):
     amount = float(amount)    
     if amount <= 0:
         raise ValueError("Amount must be greater than 0")
+    try:
+        spent_on = date.fromisoformat(str(spent_on)).isoformat()
+    except ValueError:
+        raise ValueError("Date must be YYYY-MM-DD")
     category_id = get_or_create_category(category)
     conn = get_conn()
     cur = conn.execute(

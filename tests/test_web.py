@@ -1,0 +1,50 @@
+import pytest
+
+from spendlog.web import app
+
+
+@pytest.fixture()
+def client():
+    app.config["TESTING"] = True
+    return app.test_client()
+    
+    
+def test_list_starts_empty(client):
+    response = client.get("/api/expenses")
+    assert response.status_code == 200
+    assert response.get_json() == []
+    
+    
+def test_add_then_list(client):
+    response = client.post(
+        "/api/expenses",
+        json={"date": "2026-12-01", "amount": 80, "category": "Food", "note": "tea"},
+    )
+    assert response.status_code == 201
+    assert response.get_json() == {"id": 1}
+    rows = client.get("/api/expenses").get_json()
+    assert len(rows) == 1
+    assert rows[0]["category"] == "food"
+    assert rows[0]["amount"] == 80
+    
+    
+def test_add_missing_field_returns_400(client):
+    response = client.post("/api/expenses", json={"amount": 10})
+    assert response.status_code == 400
+    assert "missing field" in response.get_json()["error"]
+    
+    
+def test_add_bad_amount_returns_400(client):
+    response = client.post(
+        "api/expenses",
+        json={"date": "2026-12-01", "amount": -5, "category": "food"},
+    )
+    assert response.status_code == 400
+    
+    
+def test_add_bad_date_returns_400(client):
+    response = client.post(
+        "/api/expenses",
+        json={"date": "yesterday", "amount": 5, "category": "food"},
+    )
+    assert response.status_code == 400
