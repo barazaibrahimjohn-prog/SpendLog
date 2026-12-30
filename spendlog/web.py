@@ -1,3 +1,5 @@
+from datetime import date
+
 from flask import Flask, jsonify, render_template, request
 
 from spendlog import db
@@ -32,6 +34,18 @@ def api_add():
         return jsonify({"error": str(err)}), 400
     return jsonify({"id": new_id}), 201
     
+
+@app.get("/api/summary")
+def api_summary():
+    month = request.args.get("month")
+    if not month:
+        return jsonify({"error": "month is required (YYYY-MM)"}), 400
+    try:
+        date.fromisoformat(month + "-01")
+    except ValueError:
+        return jsonify({"error": "month must be YYYY-MM"}), 400
+    return jsonify(db.month_summary(month))
+
 
 @app.delete("/api/expenses/<int:expense_id>")
 def api_delete(expense_id):

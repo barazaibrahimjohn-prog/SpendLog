@@ -1,5 +1,6 @@
 import pytest
 
+from spendlog import db
 from spendlog.web import app
 
 
@@ -69,3 +70,20 @@ def test_home_page_renders(client):
     response = client.get("/")
     assert response.status_code == 200
     assert b"SpendLog" in response.data
+    
+    
+def test_summary_reports_over_budget(client):
+    client.post(
+        "/api/expenses",
+        json={"date": "2026-12-01", "amount": 150, "category": "food"},
+    )
+    db.set_budget("food", 100)
+    data = client.get("/api/summary?month=2026-12").get_json()
+    assert data == [
+        {"category": "food", "spent": 150.0, "budget": 100.0, "over_budget": True}
+    ]
+    
+    
+def test_summary_requires_valid_month(client):
+    assert client.get("/api/summary").status_code == 400
+    assert client.get("/api/summary?month=2026-13").status_code == 400
