@@ -174,7 +174,11 @@ def update_expense(expense_id, amount=None, category=None, note=None, spent_on=N
     if note is not None:
         fields.append("note = ?")
         params.append(note)
-    if spent_on is not None:
+    if spent_on is not None:    
+        try:
+            spent_on = date.fromisoformat(str(spent_on)).isoformat()
+        except ValueError:
+            raise ValueError("Date must be YYYY-MM-DD")
         fields.append("spent_on = ?")
         params.append(spent_on)
     if not fields:

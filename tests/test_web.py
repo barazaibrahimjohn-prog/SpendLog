@@ -87,3 +87,38 @@ def test_summary_reports_over_budget(client):
 def test_summary_requires_valid_month(client):
     assert client.get("/api/summary").status_code == 400
     assert client.get("/api/summary?month=2026-13").status_code == 400
+    
+    
+def make_expense(client):
+    client.post(
+        "api/expenses",
+        json={"date": "2026-12-01", "amount": 10, "category": "food"},
+    )
+    
+    
+def test_update_expense(client):
+    make_expense(client)
+    response = client.put("/api/expenses/1", json={"amount": 25, "note": "dinner"})
+    assert response.status_code == 200
+    row = client.get("/api/expenses").get_json()[0]
+    assert row["amount"] == 25
+    assert row["note"] == "dinner"
+    
+    
+def test_update_missing_returns_404(client):
+    assert client.put("/api/expenses/99", json={"amount": 5}).status_code == 404
+    
+    
+def test_update_without_fields_returns_400(client):
+    make_expense(client)
+    assert client.put("/api/expenses/1", json={}).status_code == 400
+    
+    
+def test_update_bad_amount_returns_400(client):
+    make_expense(client)
+    assert client.put("/api/expenses/1", json={"amount": -1}).status_code == 400
+    
+    
+def test_update_bad_date_returns_400(client):
+    make_expense(client)
+    assert client.put("/api/expenses/1", json={"date": "tomorrow"}).status_code == 400
