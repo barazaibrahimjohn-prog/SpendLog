@@ -51,6 +51,7 @@ python -m spendlog.web Then open http://127.0.0.1:5000/ for the browser dashboar
 - `GET /api/expenses?month=2026-12&category=food` lists expenses
 - `POST /api/expenses` adds one (JSON: `date`, `amount`, `category`, `note`)
 - `DELETE /api/expenses/<id>` deletes one
+- `PUT /api/expenses/<id> - update amount, category, note or date (JSON body, any subset of those fields)
 - `GET /api/summary?month=2026-12` returns spent versus budget per category
 
 ## Tests
