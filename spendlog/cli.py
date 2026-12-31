@@ -205,8 +205,25 @@ def build_parser():
     p_imp.add_argument("path")
     p_imp.set_defaults(func=cmd_import)
     
+    serve = sub.add_parser("serve", help="start the web dashboard")
+    serve.add_argument("--port", type=int, default=5000)
+    serve.set_defaults(func=cmd_serve)
+    
     return parser
     
+
+def cmd_serve(args):
+    try:
+        from spendlog.web import app
+    except ImportError:
+        print("Flask is not installed. Run: install -e .[web]")
+        return 1
+    from spendlog import db
+    
+    db.init_db()
+    app.run(host="127.0.0.1", port=args.port)
+    return 0
+
     
 def main(argv=None):
     parser = build_parser()    

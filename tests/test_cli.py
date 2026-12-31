@@ -148,3 +148,15 @@ def test_non_numeric_amount_exits_with_error():
 def test_list_empty_database(capsys):
     run("list")
     assert "No expenses found." in capsys.readouterr().out
+    
+    
+def test_serve_starts_web_app(monkeypatch):
+    started = {}
+    
+    def fake_run(self, host=None, port=None, debug=None, **kwargs):
+        started["host"] = host
+        started["port"] = port
+        
+    monkeypatch.setattr("flask.Flask.run", fake_run)
+    assert run("serve", "--port", "5055") == 0
+    assert started == {"host": "127.0.0.1", "port": 5055}

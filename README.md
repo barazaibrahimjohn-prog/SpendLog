@@ -34,6 +34,7 @@ spendlog report --month 2026-12
 spendlog export expenses.csv
 spendlog import expenses.csv
 spendlog delete 1
+spendlog serve start the web dashboard at http://127.0.0.1:5000
 ```
 
 ## Where data is stored
